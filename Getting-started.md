@@ -35,11 +35,13 @@ You can use any other path for the prefix as long as the same path is used on al
 #####zlib
 
 Use the following command to install the [zlib](http://www.zlib.net/) compression library:
+
 ``` sudo apt-get install zlib1g-dev```
 
 #####Thread Building Blocks
 
 [Intel's TBB](https://www.threadingbuildingblocks.org/) library can be installed using:
+
 ``` sudo apt-get install libtbb-dev```
 
 ***
