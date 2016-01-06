@@ -13,9 +13,9 @@ If you don't have g++ 4.8 or higher installed on your machines, install it as fo
 ```
 #####MPICH
 
-If you don't have [MPICH-3.1](http://www.mpich.org/) installed on the cluster, you will have to ensure password-less ssh access among all the nodes on the cluster. [Here is a guide to help you out.](http://www.drugdesign.gr/blog/how-to-setup-passwordless-ssh-access-between-nodes-in-a-cluster)
+If you don't have [MPICH-3.1](http://www.mpich.org/) installed on the cluster, you will have to ensure password-less ssh access between all the nodes on the cluster. [Here is a guide to help you out.](http://www.drugdesign.gr/blog/how-to-setup-passwordless-ssh-access-between-nodes-in-a-cluster)
 
-Once the passwordless ssh has been established, you can follow these steps to install MPICH on each of the nodes on your cluster. 
+Once the password-less ssh has been established, you can follow these steps to install MPICH on each of the nodes on your cluster. 
 
 ```
      wget http://www.mpich.org/static/downloads/3.1.4/mpich-3.1.4.tar.gz
@@ -25,7 +25,7 @@ Once the passwordless ssh has been established, you can follow these steps to in
      sudo make install
 ```
 
-You can use any other path for the prefix as long as you ensure that the same path is used on all nodes of the cluster. Add the following lines to the `~/.bashrc` file: 
+You can use any other path for the prefix as long as the same path is used on all nodes of the cluster. Add the following lines to the `~/.bashrc` file: 
 ```
      export MPICH_HOME=/usr/local/mpich
      export PATH=$PATH:$MPICH_HOME/bin
@@ -46,7 +46,7 @@ Use the following command to install the [zlib](http://www.zlib.net/) compressio
 
 ##Configuring nodes
 * Edit the [machines](https://github.com/poojanilangekar/GraphSim/blob/master/machines) file to make sure it contains names of all the hosts on the cluster. It is important to note that the **machines file should contain the hostnames alone** and not the number of CPUs present at each host. 
-* Replace all instances of `~/GraphSim/` in the [mpirsync](https://github.com/poojanilangekar/GraphSim/blob/master/mpirsync) file with the path of `GraphSim` on your machines.
+* Replace all instances of `~/GraphSim/` in the [mpirsync](https://github.com/poojanilangekar/GraphSim/blob/master/mpirsync) file with the absolute path of `GraphSim` on your machines.
 * To ensure GraphSim  can process large datasets, add the following lines to the `/etc/security/limits.conf` file in **all** the nodes: 
 ```
 username hard    nofile  64000
@@ -57,7 +57,7 @@ username soft    nofile  64000
 
 ##Understanding file formats
 
-* The [vertex file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/polblogs_node.json) consists of a JSONArray. The index of each array element corresponds to the id of the vertex. Each element in the array consists of a JSONObject where each key-value pair corresponds to an attribute of the vertex.
+* The [vertex file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/polblogs_node.json) consists of a JSONArray. The index of each element corresponds to the id of the vertex. Each element in the array is a JSONObject where the key-value pairs correspond to the attributes of the vertex.
 
 * The [edge file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/polblogs_edge.txt) represents the structure of the data graph. The edge file has to be present in one of the following formats:
     * Edge List
@@ -66,8 +66,8 @@ username soft    nofile  64000
     * METIS
 
 * The [query file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/query_polblogs.json) is a JSONObject containing two key-value pairs:
-    * The key `"node"` is mapped to a JSONArray similar to the vertex file, represents the nodes in the query graph. 
-    * The key `"edge"` is mapped to a JSONArray where each element is a JSONObject with two key-value pairs, `"source"` and `"target"` are mapped to the source and target of the edge in the query graph. 
+    * The key `"node"` is mapped to a JSONArray similar to the vertex file, it represents the nodes in the query graph. 
+    * The key `"edge"` is mapped to a JSONArray where each element is a JSONObject with two key-value pairs, `"source"` and `"target"` are mapped to the source and target of an edge in the query graph. 
 
 ***
 
@@ -85,8 +85,9 @@ To sync all the machines on the cluster run the `./GraphSim/mpirsync` script on 
 ## Understanding the parameters
 
 Here is the command used to run GraphSim on the [Political-blogs dataset](https://github.com/poojanilangekar/GraphSim/tree/master/datasets/polblogs).
-
-``` mpiexec -n 1 ./bin/src/GraphSim_master  file ./datasets/polblogs/polblogs_edge.txt vertexfile ./datasets/polblogs/polblogs_node.json queryfile ./datasets/polblogs/query_polblogs.json edges 20000 vertices 1500 filetype edgelist memory 800 outputfile output_polblogs.txt```
+``` 
+mpiexec -n 1 ./bin/src/GraphSim_master file ./datasets/polblogs/polblogs_edge.txt vertexfile ./datasets/polblogs/polblogs_node.json queryfile ./datasets/polblogs/query_polblogs.json edges 20000 vertices 1500 filetype edgelist memory 800 outputfile output_polblogs.txt
+```
 
 The following parameters are mandatory for running GraphSim:
 
@@ -96,11 +97,11 @@ The following parameters are mandatory for running GraphSim:
 * vertices - Number of vertices in the data graph.
 * edges - Number of edges in the data graph.
 
-**Note** Fair approximates of the number of vertices and edges would suffice, as these parameters only help the GraphSim engine predict the optimal number of machines for the given parameters.
+**Note** Fair approximates of the number of vertices and edges would suffice as these parameters help the GraphSim engine predict the optimal number of machines for the given parameters. In the absence of these parameters, all the machines on the cluster are used. 
 
 The following parameters are optional and would help optimize GraphSim:
 
 * filetype - One of the 4 edge file types. This parameter is mandatory for the first run of each dataset. 
-* memory - Memory (in MB) available at each machine. The default is set to 2000 MB.
-* outputfile - The output of GraphSim can be redirected to the specified file. In the absence of this parameter, the output is stored in `<edgefile>_output.txt`. 
+* memory - Memory available (in MB) at each machine. The default is set to 2000 MB.
+* outputfile - The output of GraphSim can be redirected to the specified file. In the absence of this parameter, the output is stored in `<edgefile_path>_output.txt`. 
 
