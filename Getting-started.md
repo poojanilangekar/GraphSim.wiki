@@ -100,7 +100,7 @@ The following parameters are mandatory for running GraphSim:
 
 The following parameters are optional and would help optimize GraphSim:
 
-* filetype
-* memory
-* outputfile
+* filetype - One of the 4 edge file types. This parameter is mandatory for the first run of each dataset. 
+* memory - Memory (in MB) available at each machine. The default is set to 2000 MB.
+* outputfile - The output of GraphSim can be redirected to the specified file. In the absence of this parameter, the output is stored in `<edgefile>_output.txt`. 
 
