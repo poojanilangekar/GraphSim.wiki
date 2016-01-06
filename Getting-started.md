@@ -13,7 +13,7 @@ If you don't have g++ 4.8 or higher installed on your machines, install it as fo
 ```
 ###MPICH (>= 3.4)
 
-If you do not have [MPICH-3.1](http://www.mpich.org/) installed on the cluster, you will have to ensure password-less ssh access among all the nodes on the cluster. [Here is a guide to help you out.](http://www.drugdesign.gr/blog/how-to-setup-passwordless-ssh-access-between-nodes-in-a-cluster)
+If you don't have [MPICH-3.1](http://www.mpich.org/) installed on the cluster, you will have to ensure password-less ssh access among all the nodes on the cluster. [Here is a guide to help you out.](http://www.drugdesign.gr/blog/how-to-setup-passwordless-ssh-access-between-nodes-in-a-cluster)
 
 Once the passwordless ssh has been established, you can follow these steps to install MPICH on each of the nodes on your cluster. 
 
@@ -25,7 +25,7 @@ Once the passwordless ssh has been established, you can follow these steps to in
      sudo make install
 ```
 
-You can use any other path for the prefix as long as you ensure that the same path is used on all the nodes of the cluster. Add the following lines to the `~/.bashrc` file: 
+You can use any other path for the prefix as long as you ensure that the same path is used on all nodes of the cluster. Add the following lines to the `~/.bashrc` file: 
 ```
      export MPICH_HOME=/usr/local/mpich
      export PATH=$PATH:$MPICH_HOME/bin
@@ -45,7 +45,7 @@ Use the following command to install the [zlib](http://www.zlib.net/) compressio
 
 ##Configuring nodes
 * Edit the [machines](https://github.com/poojanilangekar/GraphSim/blob/master/machines) file to make sure it contains names of all the hosts on the cluster. 
-* Replace all instances of `~/GraphSim/` in the [mpirsync](https://github.com/poojanilangekar/GraphSim/blob/master/mpirsync) file with the current path of the `GraphSim` repository.
+* Replace all instances of `~/GraphSim/` in the [mpirsync](https://github.com/poojanilangekar/GraphSim/blob/master/mpirsync) file with the path of `GraphSim` on your machines.
 * To ensure GraphSim  can process large datasets, add the following lines to the `/etc/security/limits.conf` file in **all** the nodes: 
 ```
 username hard    nofile  64000
@@ -56,7 +56,7 @@ username soft    nofile  64000
 
 ##Understanding file formats
 
-* The [vertex file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/polblogs_node.json) consists of JSONArray. The index of each array element corresponds to the id of the vertex. Each element in the array consists of a JSONObject where each key-value pair corresponds to an attribute of the vertex.
+* The [vertex file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/polblogs_node.json) consists of a JSONArray. The index of each array element corresponds to the id of the vertex. Each element in the array consists of a JSONObject where each key-value pair corresponds to an attribute of the vertex.
 
 * The [edge file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/polblogs_edge.txt) represents the structure of the data graph. The edge file has to be present in one of the following formats:
     * Edge List
@@ -67,3 +67,15 @@ username soft    nofile  64000
 * The [query file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/query_polblogs.json) is a JSONObject containing two key-value pairs:
     * The key `"node"` is mapped to a JSONArray similar to the vertex file, represents the nodes in the query graph. 
     * The key `"edge"` is mapped to a JSONArray where each element is a JSONObject with two key-value pairs, `"source"` and `"target"` are mapped to the source and target of the edge in the query graph. 
+
+***
+
+##Compiling & syncing
+
+Use the `make` command in the `./GraphSim` directory of the master machine (the first node listed in the machines file) to compile GraphSim. 
+
+To sync all the machines on the cluster run the `./GraphSim/mpirsync` script on the master machine in the following directories:
+* `GraphSim/bin/src/` (Only once)
+* `GraphSim/conf/` (Only once)
+* `GraphSim/datasets/<dataset_name>/` (Every time the corresponding dataset is added/altered) 
+
