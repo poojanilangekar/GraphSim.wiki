@@ -1,7 +1,7 @@
 
 ## Installing dependencies 
 
-###g++ (>= 4.8)
+#####g++
 
 If you don't have g++ 4.8 or higher installed on your machines, install it as follows:
      
@@ -11,7 +11,7 @@ If you don't have g++ 4.8 or higher installed on your machines, install it as fo
      sudo apt-get install -y g++-4.8
      sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-4.8 50
 ```
-###MPICH (>= 3.4)
+#####MPICH
 
 If you don't have [MPICH-3.1](http://www.mpich.org/) installed on the cluster, you will have to ensure password-less ssh access among all the nodes on the cluster. [Here is a guide to help you out.](http://www.drugdesign.gr/blog/how-to-setup-passwordless-ssh-access-between-nodes-in-a-cluster)
 
@@ -31,12 +31,13 @@ You can use any other path for the prefix as long as you ensure that the same pa
      export PATH=$PATH:$MPICH_HOME/bin
 ```
 
-###zlib
+
+#####zlib
 
 Use the following command to install the [zlib](http://www.zlib.net/) compression library:
 ``` sudo apt-get install zlib1g-dev```
 
-###Thread Building Blocks
+#####Thread Building Blocks
 
 [Intel's TBB](https://www.threadingbuildingblocks.org/) library can be installed using:
 ``` sudo apt-get install libtbb-dev```
@@ -44,7 +45,7 @@ Use the following command to install the [zlib](http://www.zlib.net/) compressio
 ***
 
 ##Configuring nodes
-* Edit the [machines](https://github.com/poojanilangekar/GraphSim/blob/master/machines) file to make sure it contains names of all the hosts on the cluster. 
+* Edit the [machines](https://github.com/poojanilangekar/GraphSim/blob/master/machines) file to make sure it contains names of all the hosts on the cluster. It is important to note that the **machines file should contain the hostnames alone** and not the number of CPUs present at each host. 
 * Replace all instances of `~/GraphSim/` in the [mpirsync](https://github.com/poojanilangekar/GraphSim/blob/master/mpirsync) file with the path of `GraphSim` on your machines.
 * To ensure GraphSim  can process large datasets, add the following lines to the `/etc/security/limits.conf` file in **all** the nodes: 
 ```
@@ -72,10 +73,34 @@ username soft    nofile  64000
 
 ##Compiling & syncing
 
-Use the `make` command in the `./GraphSim` directory of the master machine (the first node listed in the machines file) to compile GraphSim. 
+Use the `make` command in the `./GraphSim` directory of the master machine (first node listed in the machines file) to compile GraphSim. 
 
 To sync all the machines on the cluster run the `./GraphSim/mpirsync` script on the master machine in the following directories:
 * `GraphSim/bin/src/` (Only once)
 * `GraphSim/conf/` (Only once)
-* `GraphSim/datasets/<dataset_name>/` (Every time the corresponding dataset is added/altered) 
+* `GraphSim/datasets/<dataset_name>/` (Every time a dataset is added/altered) 
+
+***
+
+## Understanding the parameters
+
+Here is the command used to run GraphSim on the [Political-blogs dataset](https://github.com/poojanilangekar/GraphSim/tree/master/datasets/polblogs).
+
+``` mpiexec -n 1 ./bin/src/GraphSim_master  file ./datasets/polblogs/polblogs_edge.txt vertexfile ./datasets/polblogs/polblogs_node.json queryfile ./datasets/polblogs/query_polblogs.json edges 20000 vertices 1500 filetype edgelist memory 800 outputfile output_polblogs.txt```
+
+The following parameters are mandatory for running GraphSim:
+
+* file - Path to the edge file of the data graph.
+* vertexfile - Path to the vertex file of the data graph.
+* queryfile - Path to the query file. 
+* vertices - Number of vertices in the data graph.
+* edges - Number of edges in the data graph.
+
+**Note** Fair approximates of the number of vertices and edges would suffice, as these parameters only help the GraphSim engine predict the optimal number of machines for the given parameters.
+
+The following parameters are optional and would help optimize GraphSim:
+
+* filetype
+* memory
+* outputfile
 
