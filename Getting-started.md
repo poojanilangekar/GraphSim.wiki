@@ -56,14 +56,14 @@ username soft    nofile  64000
 
 ##Understanding file formats
 
-* The vertex file consists of JSONArray. The index of each array element corresponds to the id of the vertex. Each element in the array consists of a JSONObject where each key-value pair corresponds to an attribute of the vertex.
+* The [vertex file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/polblogs_node.json) consists of JSONArray. The index of each array element corresponds to the id of the vertex. Each element in the array consists of a JSONObject where each key-value pair corresponds to an attribute of the vertex.
 
-* The edge file represents the structure of the data graph. The edge file has to be present in one of the following formats:
+* The [edge file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/polblogs_edge.txt) represents the structure of the data graph. The edge file has to be present in one of the following formats:
     * Edge List
     * Adjacency List
     * Binary Edge List
     * METIS
 
-* The query file is a JSONObject containing two key-value pairs:
+* The [query file](https://github.com/poojanilangekar/GraphSim/blob/master/datasets/polblogs/query_polblogs.json) is a JSONObject containing two key-value pairs:
     * The key `"node"` is mapped to a JSONArray similar to the vertex file, represents the nodes in the query graph. 
     * The key `"edge"` is mapped to a JSONArray where each element is a JSONObject with two key-value pairs, `"source"` and `"target"` are mapped to the source and target of the edge in the query graph. 
